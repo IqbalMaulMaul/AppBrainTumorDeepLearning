@@ -1,0 +1,56 @@
+{
+  "project": "BrainTumor AI Web",
+  "platform": "web",
+  "frontend": [
+    "React",
+    "Vite",
+    "TypeScript",
+    "Tailwind CSS"
+  ],
+  "backend": [
+    "Python",
+    "FastAPI",
+    "PyTorch",
+    "Transformers"
+  ],
+  "models": [
+    "Custom CNN",
+    "Pretrained ViT"
+  ],
+  "class_order": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "test_metrics": {
+    "custom_cnn": {
+      "accuracy": 0.7102272727272727,
+      "macro_precision": 0.7084400604586133,
+      "macro_recall": 0.7083025229775821,
+      "macro_f1": 0.6980140917937151
+    },
+    "pretrained_vit": {
+      "accuracy": 0.8377525252525253,
+      "macro_precision": 0.8378644902505481,
+      "macro_recall": 0.8365977230713152,
+      "macro_f1": 0.8335932555651107
+    }
+  },
+  "checkpoint_files_expected": [
+    "pretrained_vit_brain_mri.pth",
+    "custom_cnn_brain_mri.pth"
+  ],
+  "note": "Original full checkpoints are present and strictly loaded. Local-only app; no Vercel or Supabase, per latest owner instruction.",
+  "implementation": {
+    "backend": "FastAPI/PyTorch",
+    "frontend": "React/Vite/TypeScript/Tailwind",
+    "deployment": "local",
+    "database": null,
+    "backend_tests_passed": 20,
+    "browser_tests_passed": 6,
+    "notebook_comparisons": 4,
+    "measured_max_score_difference_cpu": 0.0,
+    "evidence": "evidence/test_results/FUNCTIONAL_TESTS.md"
+  }
+}

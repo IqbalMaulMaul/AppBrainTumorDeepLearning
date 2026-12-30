@@ -1,0 +1,46 @@
+{
+  "duration_seconds": 136,
+  "audio": "none",
+  "timeline": [
+    {
+      "at_seconds": 0,
+      "label": "Pembukaan: prototipe akademik, privasi lokal, dan status model"
+    },
+    {
+      "at_seconds": 11,
+      "label": "Input MRI A dan pilihan model ViT"
+    },
+    {
+      "at_seconds": 22,
+      "label": "Output aktual ViT: kelas, empat skor, dan durasi"
+    },
+    {
+      "at_seconds": 39,
+      "label": "Perbandingan aktual ViT dan CNN pada MRI A"
+    },
+    {
+      "at_seconds": 55,
+      "label": "Input berbeda MRI B dan output aktual CNN"
+    },
+    {
+      "at_seconds": 68,
+      "label": "Perbandingan aktual kedua model pada MRI B"
+    },
+    {
+      "at_seconds": 83,
+      "label": "Riwayat sesi: hasil tanpa menyimpan gambar"
+    },
+    {
+      "at_seconds": 95,
+      "label": "Metrik eksperimen tersimpan dan batas penggunaan"
+    },
+    {
+      "at_seconds": 111,
+      "label": "Penolakan file invalid dengan pesan yang jelas"
+    },
+    {
+      "at_seconds": 125,
+      "label": "Pemulihan setelah error: inferensi tetap berhasil"
+    }
+  ]
+}

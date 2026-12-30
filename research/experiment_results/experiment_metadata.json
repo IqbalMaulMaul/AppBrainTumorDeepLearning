@@ -1,0 +1,64 @@
+{
+  "dataset": "masoudnickparvar/brain-tumor-mri-dataset",
+  "classes": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "label2id": {
+    "glioma": 0,
+    "meningioma": 1,
+    "notumor": 2,
+    "pituitary": 3
+  },
+  "seed": 42,
+  "image_size": 224,
+  "batch_size": 16,
+  "max_epochs": 8,
+  "early_stopping_patience": 3,
+  "train_count": 4343,
+  "validation_count": 1086,
+  "test_count": 1584,
+  "vit_model_name": "google/vit-base-patch16-224-in21k",
+  "vit_unfreeze_last_n": 0,
+  "device": "cuda",
+  "cnn_training_info": {
+    "best_epoch": 3,
+    "best_validation_macro_f1": 0.8023705489197832,
+    "training_seconds": 170.25869059562683,
+    "checkpoint": "/content/outputs_brain_tumor/custom_cnn_best_state_dict.pth"
+  },
+  "vit_training_info": {
+    "best_epoch": 8,
+    "best_validation_macro_f1": 0.882097453470626,
+    "training_seconds": 217.69250011444092,
+    "checkpoint": "/content/outputs_brain_tumor/pretrained_vit_best_state_dict.pth"
+  },
+  "comparison_metrics": [
+    {
+      "Model": "Custom CNN",
+      "test_loss": 0.8984725616797052,
+      "accuracy": 0.7102272727272727,
+      "macro_precision": 0.7084400604586133,
+      "macro_recall": 0.7083025229775821,
+      "macro_f1": 0.6980140917937151,
+      "training_seconds": 170.25869059562683,
+      "best_epoch": 3,
+      "total_parameters": 1174244,
+      "trainable_parameters": 1174244
+    },
+    {
+      "Model": "Pretrained ViT",
+      "test_loss": 0.47267827956062375,
+      "accuracy": 0.8377525252525253,
+      "macro_precision": 0.8378644902505481,
+      "macro_recall": 0.8365977230713152,
+      "macro_f1": 0.8335932555651107,
+      "training_seconds": 217.69250011444092,
+      "best_epoch": 8,
+      "total_parameters": 85801732,
+      "trainable_parameters": 3076
+    }
+  ]
+}

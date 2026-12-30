@@ -1,0 +1,199 @@
+{
+  "tested_at": "2026-12-30T15:11:15.548292+07:00",
+  "device": "cpu",
+  "precision": "float32",
+  "attention": "eager",
+  "python": "3.13.7",
+  "torch": "2.10.0+cpu",
+  "transformers": "5.2.0",
+  "method": "Notebook AST: original ConvBlock, CustomCNN, eval_transform, model_logits, predict_single_image; official ViT base config; same full checkpoints. No training or full notebook rerun.",
+  "measured_max_abs_score_difference": 0.0,
+  "limitation": "Measured on two supplied images and this CPU environment only; GPU and other devices may differ.",
+  "checkpoint_sha256": {
+    "models": [
+      {
+        "id": "vit",
+        "name": "Pretrained ViT",
+        "primary": true,
+        "loaded": true,
+        "error": null,
+        "class_names": [
+          "glioma",
+          "meningioma",
+          "notumor",
+          "pituitary"
+        ],
+        "image_size": 224,
+        "checkpoint_sha256": "bd7e08a426e9a610657067475f9d9e08a7a9908b96e9b88b3c974f8f091665b5"
+      },
+      {
+        "id": "cnn",
+        "name": "Custom CNN",
+        "primary": false,
+        "loaded": true,
+        "error": null,
+        "class_names": [
+          "glioma",
+          "meningioma",
+          "notumor",
+          "pituitary"
+        ],
+        "image_size": 224,
+        "checkpoint_sha256": "8812f5d55f8ba16be4722e59d0e9afca108760da13e28e98869887c158670b6f"
+      }
+    ]
+  },
+  "results": [
+    {
+      "sample": "sample_glioma.jpg",
+      "image_sha256": "70e474ef281ca6599c4b056661eb01689d22c574d3c4f44c526f74cc65e697fd",
+      "model": "cnn",
+      "notebook_top_class": "meningioma",
+      "max_abs_score_difference": 0.0,
+      "status": "PASS",
+      "api_response": {
+        "model": "cnn",
+        "predicted_class": "meningioma",
+        "display_label": "Meningioma",
+        "scores": [
+          {
+            "class": "glioma",
+            "label": "Glioma",
+            "score": 0.40873777866363525
+          },
+          {
+            "class": "meningioma",
+            "label": "Meningioma",
+            "score": 0.5528275966644287
+          },
+          {
+            "class": "notumor",
+            "label": "No Tumor",
+            "score": 0.020246924832463264
+          },
+          {
+            "class": "pituitary",
+            "label": "Pituitary",
+            "score": 0.018187742680311203
+          }
+        ],
+        "inference_ms": 89.679
+      }
+    },
+    {
+      "sample": "sample_pituitary.jpg",
+      "image_sha256": "89c201bb78d46ca19e0d77f71094b27e37217b8018513a09832928e54221eac8",
+      "model": "cnn",
+      "notebook_top_class": "pituitary",
+      "max_abs_score_difference": 0.0,
+      "status": "PASS",
+      "api_response": {
+        "model": "cnn",
+        "predicted_class": "pituitary",
+        "display_label": "Pituitary",
+        "scores": [
+          {
+            "class": "glioma",
+            "label": "Glioma",
+            "score": 0.05928335711359978
+          },
+          {
+            "class": "meningioma",
+            "label": "Meningioma",
+            "score": 0.060315415263175964
+          },
+          {
+            "class": "notumor",
+            "label": "No Tumor",
+            "score": 0.020345790311694145
+          },
+          {
+            "class": "pituitary",
+            "label": "Pituitary",
+            "score": 0.8600555062294006
+          }
+        ],
+        "inference_ms": 79.029
+      }
+    },
+    {
+      "sample": "sample_glioma.jpg",
+      "image_sha256": "70e474ef281ca6599c4b056661eb01689d22c574d3c4f44c526f74cc65e697fd",
+      "model": "vit",
+      "notebook_top_class": "meningioma",
+      "max_abs_score_difference": 0.0,
+      "status": "PASS",
+      "api_response": {
+        "model": "vit",
+        "predicted_class": "meningioma",
+        "display_label": "Meningioma",
+        "scores": [
+          {
+            "class": "glioma",
+            "label": "Glioma",
+            "score": 0.2319083958864212
+          },
+          {
+            "class": "meningioma",
+            "label": "Meningioma",
+            "score": 0.7429723143577576
+          },
+          {
+            "class": "notumor",
+            "label": "No Tumor",
+            "score": 0.012859214097261429
+          },
+          {
+            "class": "pituitary",
+            "label": "Pituitary",
+            "score": 0.012260141782462597
+          }
+        ],
+        "inference_ms": 434.181
+      }
+    },
+    {
+      "sample": "sample_pituitary.jpg",
+      "image_sha256": "89c201bb78d46ca19e0d77f71094b27e37217b8018513a09832928e54221eac8",
+      "model": "vit",
+      "notebook_top_class": "pituitary",
+      "max_abs_score_difference": 0.0,
+      "status": "PASS",
+      "api_response": {
+        "model": "vit",
+        "predicted_class": "pituitary",
+        "display_label": "Pituitary",
+        "scores": [
+          {
+            "class": "glioma",
+            "label": "Glioma",
+            "score": 0.010600605979561806
+          },
+          {
+            "class": "meningioma",
+            "label": "Meningioma",
+            "score": 0.06039261445403099
+          },
+          {
+            "class": "notumor",
+            "label": "No Tumor",
+            "score": 0.006622599437832832
+          },
+          {
+            "class": "pituitary",
+            "label": "Pituitary",
+            "score": 0.9223841428756714
+          }
+        ],
+        "inference_ms": 293.955
+      }
+    }
+  ],
+  "invalid_file": {
+    "status": "PASS",
+    "http_status": 415,
+    "response": {
+      "detail": "Gunakan gambar JPG, JPEG, atau PNG dengan tipe file yang sesuai."
+    }
+  }
+}

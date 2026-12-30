@@ -1,0 +1,1 @@
+Save evidence required by the assignment here: screenshots of input, processing, and output; actual functional test table; and 2–3 minute demo video. Map these files into the final `aplikasi/` folder following docs/SUBMISSION_MAPPING.md.

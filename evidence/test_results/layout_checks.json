@@ -1,0 +1,50 @@
+{
+  "checked_at": "2026-12-30T08:24:44.633Z",
+  "scope": "Idle page: viewport overflow and computed text contrast. Keyboard skip link and reduced motion. Functional flows tested separately.",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "horizontal_overflow": false,
+      "contrast_failures": []
+    }
+  ],
+  "skip_link_focused": true,
+  "reduced_motion_transition_duration": "0s"
+}

@@ -1,0 +1,7 @@
+{
+  "invalid_training_files": [],
+  "invalid_testing_files": [],
+  "cross_split_identical_hash_count": 0,
+  "training_rows_after_cleaning": 5429,
+  "testing_rows_after_cleaning": 1584
+}

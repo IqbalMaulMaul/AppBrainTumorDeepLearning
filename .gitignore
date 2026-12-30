@@ -1,0 +1,29 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Dataset and generated submission copy (checkpoints use Git LFS)
+data/
+aplikasi/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+frontend/test-results/
+*.tsbuildinfo
+.taste-skill/
