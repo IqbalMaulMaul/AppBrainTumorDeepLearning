@@ -1,0 +1,35 @@
+% Editable vector diagram of the recorded experiment; no measured result invented.
+\begin{tikzpicture}[
+  x=1cm,y=1cm,>=Latex,
+  box/.style={draw=black!65,rounded corners=2pt,align=center,font=\small,inner sep=5pt,minimum height=0.95cm},
+  process/.style={box,fill=black!3,text width=12.2cm},
+  lane/.style={box,text width=3.25cm},
+  model/.style={box,fill=tf_blue!5,text width=4.3cm},
+  flow/.style={->,thick,draw=black!70},
+  select/.style={->,dashed,draw=tf_blue,thick}
+]
+\node[process] (source) at (0,0) {Source folders: Training 5,600 images; Testing 1,600 images};
+\node[process] (clean) at (0,-1.5) {Decode checks, conflicting-label filtering and within-split deduplication;\\Training--Testing identical-hash check};
+\draw[flow] (source)--(clean);
+\node[lane] (pool) at (-2.8,-3) {Cleaned Training pool\\5,429 images};
+\node[lane] (test) at (4.6,-3) {Cleaned held-out test\\1,584 images};
+\draw[flow] (clean.south)--++(0,-0.25)-|(pool.north);
+\draw[flow] (clean.south)--++(0,-0.25)-|(test.north);
+\node[lane] (train) at (-4.6,-4.7) {Stratified training\\4,343 images};
+\node[lane] (val) at (3.3,-4.7) {Stratified validation\\1,086 images};
+\draw[flow] (pool.south)--++(0,-0.25)-|(train.north);
+\draw[flow] (pool.south)--++(0,-0.25)-|(val.north);
+\node[box,text width=7.9cm,fill=black!3] (transform) at (-2.3,-6.3) {Training: RGB, resize 224$\times$224, tensor conversion, normalization and random horizontal flip; calculate class weights};
+\draw[flow] (train.south)--++(0,-0.25)-|(transform.north);
+\node[model] (cnn) at (-3.5,-8) {CNN: random initialization\\All parameters trainable};
+\node[model] (vit) at (2.1,-8) {ViT: pretrained encoder frozen\\Four-class head trainable};
+\draw[flow] (transform.south)--++(0,-0.25)-|(cnn.north);
+\draw[flow] (transform.south)--++(0,-0.25)-|(vit.north);
+\node[box,text width=9.7cm,fill=tf_blue!5] (selection) at (-0.7,-9.8) {Training data: class weights and gradient updates only\\Validation data: best macro-F1 and patience-three stopping\\Select one checkpoint per model; maximum eight epochs};
+\draw[flow] (cnn.south)--++(0,-0.25)-|(selection.north);
+\draw[flow] (vit.south)--++(0,-0.25)-|(selection.north);
+\draw[select] (val.east)--++(0.65,0)|-node[pos=0.55,right,rotate=90,font=\scriptsize]{Deterministic validation; no updates}(selection.east);
+\node[process] (eval) at (0,-11.8) {Apply deterministic test transform; evaluate both selected models on the same 1,584 test images\\Accuracy, macro precision/recall/F1, class reports and confusion matrices};
+\draw[flow] (selection)--(eval);
+\draw[flow] (test.east)--++(0.65,0)|-node[pos=0.58,right,rotate=90,font=\scriptsize]{Test bypasses training and selection}(eval.east);
+\end{tikzpicture}

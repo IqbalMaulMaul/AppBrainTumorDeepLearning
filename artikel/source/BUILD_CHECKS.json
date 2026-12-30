@@ -1,0 +1,43 @@
+{
+  "checked_date": "2026-12-30",
+  "timezone": "Asia/Jakarta",
+  "word_count_tool": "TeXcount through existing Git Perl; no TeX engine needed",
+  "word_counts": {
+    "01_introduction.tex": {
+      "Words in text": 1248,
+      "Words in headers": 1,
+      "Words outside text (captions, etc.)": 0
+    },
+    "02_preliminaries.tex": {
+      "Words in text": 650,
+      "Words in headers": 17,
+      "Words outside text (captions, etc.)": 7
+    },
+    "03_methodology.tex": {
+      "Words in text": 1295,
+      "Words in headers": 30,
+      "Words outside text (captions, etc.)": 73
+    }
+  },
+  "cited_references": 23,
+  "scholarly_references": 19,
+  "technical_data_references": 4,
+  "doi_entries_with_display_notes": 14,
+  "labels": 19,
+  "brace_environment_reference_input_checks": "PASS; static inspection only",
+  "vendor_class_unchanged": true,
+  "vendor_bibliography_style_unchanged": true,
+  "original_experiment_hashes_unchanged": 9,
+  "svg_xml": "PASS",
+  "latex_engines_on_path": {
+    "pdflatex": null,
+    "xelatex": null,
+    "lualatex": null,
+    "bibtex": null,
+    "latexmk": null,
+    "tectonic": null
+  },
+  "compile_status": "NOT_ATTEMPTED_NO_LATEX_ENGINE",
+  "compile_errors": null,
+  "pdf_finalized": false
+}

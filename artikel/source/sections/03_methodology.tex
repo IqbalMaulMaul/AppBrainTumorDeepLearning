@@ -1,0 +1,117 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Dataset provenance, cleaning, and partitioning}
+% Traceability: M01--M03; notebook cells 5--13 and saved quality metadata.
+The experiment used the public Brain Tumor MRI Dataset identified by the Kaggle slug \texttt{masoudnickparvar/brain-tumor-mri-dataset}\cite{nickparvarDataset}. Its four directory labels were retained without relabeling. The saved notebook recorded 5,600 images in the source Training folder and 1,600 in Testing. Current source metadata describe version 2, updated on February 13, 2026, with the same totals and a CC BY 4.0 license. However, the downloaded archive's version identifier and checksum were not preserved; agreement with current metadata is corroboration, not proof of the exact release used.
+
+Images were indexed by recognized extensions and checked with Pillow's decoder. The protocol filtered conflicting labels associated with identical within-split hashes, checked Training--Testing byte identity, removed any shared hashes from the Training pool, and retained one instance of repeated hashes within each split. Saved outputs recorded zero invalid images and zero cross-split identical hashes. Within-split deduplication removed 171 Training entries and 16 Testing entries, leaving 5,429 and 1,584 images. These checks do not detect different slices from one patient or nonidentical copies.
+
+The cleaned Training pool was divided into training and validation subsets using stratification by class, validation fraction 0.20, and \texttt{random\_state=42}. Testing remained the held-out source split after cleaning. Table~\ref{tab:splits} gives the resulting counts; Figure~\ref{fig:workflow} separates training, validation selection, and final evaluation. Patient identifiers were unavailable for grouping, so all partitions must be interpreted at the image level. The study did not verify acquisition-site independence, clinical label adjudication, or an external cohort.
+Class indices were fixed as glioma $=0$, meningioma $=1$, \texttt{notumor} $=2$, and pituitary $=3$, matching both checkpoints. The no-tumor directory is a dataset category, not a clinical certification of health. The complete file-to-split manifest was not exported, which limits independent reconstruction despite the preserved stratification code and aggregate counts.
+
+\begin{table}[htbp]
+\centering
+\caption{Image counts after recorded cleaning and stratified partitioning. The Training pool is the sum of training and validation.}
+\label{tab:splits}
+\begin{tabular}{lrrrr}
+\toprule
+Class & Training pool & Training & Validation & Test \\
+\midrule
+Glioma & 1,400 & 1,120 & 280 & 386 \\
+Meningioma & 1,386 & 1,109 & 277 & 398 \\
+No tumor & 1,281 & 1,025 & 256 & 400 \\
+Pituitary & 1,362 & 1,089 & 273 & 400 \\
+\midrule
+Total & 5,429 & 4,343 & 1,086 & 1,584 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{Figures/experimental_workflow}
+\caption{Recorded experimental workflow. The identical deterministic transform is applied separately to each split. Only training images determine class weights and gradient updates; validation macro-F1 selects each checkpoint. The cleaned test split bypasses fitting and selection. No patient-level independence is implied.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Shared transforms and training-only augmentation}
+% Traceability: M04; notebook cells 15/34 and checkpoint metadata.
+Each decoded image was converted to RGB, resized to $224\times224$, and converted to a floating-point tensor. For tensor-channel intensity $u\in[0,1]$, normalization used
+\begin{equation}
+ \widetilde u_c=\frac{u_c-\mu_c}{\sigma_c},\qquad
+ \mu_c=\sigma_c=0.5,\quad c\in\{1,2,3\}.
+ \label{eq:normalization}
+\end{equation}
+These values were obtained from the pretrained model's image processor and stored in both full checkpoints\cite{vitModelCard}. The notebook used torchvision's resize operation with its default interpolation behavior. Training alone added random horizontal flipping with probability 0.5 between resizing and tensor conversion. Validation and test preprocessing were deterministic. No cropping, margin removal, segmentation, histogram enhancement, or additional augmentation was implemented. The same transformed input geometry and normalization were used for both networks; the transformer processor did not replace the explicit torchvision pipeline.
+The training DataLoader shuffled images; validation and test loaders preserved their indexed order. The Google Colab configuration used two workers, pinned memory, and persistent workers. These implementation settings are relevant to the recorded fitting times, but do not supply the missing original package lock or establish deterministic behavior on another machine.
+
+\subsection{From-scratch Custom CNN}
+\label{sec:cnn}
+% Traceability: M05; notebook cells 17/21.
+The Custom CNN comprised four successive convolutional blocks with output channels 32, 64, 128, and 256. Each block applied two bias-free $3\times3$ convolutions with stride one and padding one, each followed by batch normalization and an in-place ReLU as in Equation~\ref{eq:convolution}. A $2\times2$ max-pooling operation then halved spatial resolution. Block-level Dropout2d probabilities were 0.05, 0.10, 0.15, and 0.20, respectively. Consequently, the final feature map had 256 channels and $14\times14$ spatial positions.
+
+Adaptive average pooling produced one value per channel. Flattening, dropout with probability 0.40, and a linear $256\rightarrow4$ layer produced the logits in Equation~\ref{eq:softmax}. All 1,174,244 parameters were trainable, and initialization was random rather than transferred from another dataset. This configuration defines the experimental baseline; it is not a residual network, a hybrid attention architecture, or an independently optimized architecture search result.
+
+\subsection{Pretrained ViT with an unchanged encoder}
+% Traceability: M06; notebook cell 24, checkpoint metadata, and base config.
+The second network was \texttt{google/vit-base-patch16-224-in21k}, adapted to four output labels\cite{dosovitskiy2021vit,vitModelCard}. It used $16\times16$ patches, 768-dimensional embeddings, 12 transformer blocks, 12 attention heads, and a 3,072-dimensional intermediate representation. A $224\times224$ image yielded 196 patch tokens plus a classification token. The pretrained model supplied the representation used by a new four-class linear classifier; the original classification head was not treated as a trained brain-tumor classifier.
+
+The recorded setting \texttt{vit\_unfreeze\_last\_n=0} froze every encoder parameter. Only the classifier weights and bias were updated: $768\times4+4=3,076$ parameters within a network containing 85,801,732 total parameters. This implements Equation~\ref{eq:frozen}, not full-backbone fine-tuning. Conditional code permitting the last encoder blocks to be opened was inactive. Frozen parameters still participate in forward computation, so the small trainable head does not by itself establish low inference cost or a small memory footprint.
+
+\subsection{Optimization, selection, and reproducibility}
+% Traceability: M07--M10; notebook cells 4/15/17/19/21/24 and history CSVs.
+Training used batches of 16 and the weights in Equation~\ref{eq:weightedloss}, calculated only from the 4,343 training labels. AdamW\cite{loshchilov2019adamw} used learning rate $\eta=10^{-3}$ for the CNN and the ViT head. Weight decay was $10^{-4}$ for the CNN and $0.01$ for the ViT. Its decoupled update can be expressed for trainable parameters $\vartheta$ as
+\begin{equation}
+ \vartheta_{t+1}=(1-\eta\lambda)\vartheta_t
+ -\eta\frac{\widehat m_t}{\sqrt{\widehat v_t}+\epsilon},
+ \label{eq:adamw}
+\end{equation}
+where corrected first and second gradient moments determine the adaptive step, as in the PyTorch implementation\cite{pytorchAdamW}. In the ViT case, $\vartheta$ contains only the head. The optional encoder learning rate $2\times10^{-5}$ was never activated.
+
+Both configurations had an eight-epoch ceiling and patience three. After every epoch, validation macro-F1 was evaluated without gradient updates. A checkpoint replaced the current best only when that score increased strictly; training stopped after three consecutive nonimprovements. The best state was restored before test evaluation. The CNN completed six epochs and selected epoch 3; the ViT completed eight and selected epoch 8. Algorithm~\ref{alg:protocol} summarizes this source-defined procedure.
+
+The split/base seed was 42. CNN initialization and training reset Python, NumPy, and PyTorch generators to 42; ViT reset them to 43 while resetting the training DataLoader generator to 42. The earlier demonstration batch had already advanced that generator before CNN fitting. Accordingly, common split definitions do not imply identical minibatch or augmentation sequences. The ViT checkpoint's seed field stores the base value, not its separate initialization reset.
+
+Saved runtime output identified Python 3.13.18, PyTorch 2.14.1+cu130, CUDA, and a Tesla T4. CUDA execution used float16 autocast and gradient scaling. The exact original Transformers/torchvision versions, CPU, RAM allocation, and complete environment lock were not retained. Reported fitting intervals exclude upstream pretraining and model download; they cover different completed-epoch counts and are not controlled speed benchmarks.
+
+\begin{algorithm}[htbp]
+\DontPrintSemicolon
+\KwInput{Source Training/Testing images; recorded CNN and pretrained ViT configurations}
+\KwOutput{Validation-selected models and held-out image-level evaluation}
+Index and check images; remove conflicting and repeated identical hashes\;
+Retain cleaned Testing as $\mathcal D_{\mathrm{te}}$; stratify cleaned Training into $\mathcal D_{\mathrm{tr}},\mathcal D_{\mathrm{val}}$\;
+Calculate class weights from $\mathcal D_{\mathrm{tr}}$ only\;
+Define shared deterministic transforms; add horizontal flip for training only\;
+\ForEach{model configuration}{
+ Initialize its recorded parameters, freeze policy, optimizer, and random-state reset\;
+ Set best validation macro-F1 to $-1$ and nonimprovement count to zero\;
+ \For{$e\leftarrow1$ \KwTo $8$}{
+  Update trainable parameters using training minibatches\;
+  Evaluate validation macro-F1 without updates\;
+  \eIf{validation macro-F1 exceeds its previous best}{
+   Save a copy of the model state; reset nonimprovement count\;
+  }{Increment nonimprovement count\;}
+  Stop training if nonimprovement count reaches three\;
+ }
+ Restore the validation-selected state and evaluate $\mathcal D_{\mathrm{te}}$\;
+}
+\caption{Recorded training and evaluation protocol; a description of the existing experiment, not a new execution.}
+\label{alg:protocol}
+\end{algorithm}
+
+\subsection{Evaluation and validity boundaries}
+% Traceability: M11--M12; notebook cell 27 and existing app verification report.
+Test inference used evaluation mode and no gradient calculation. Float32 softmax scores yielded predictions and the metrics in Equations~\ref{eq:classmetrics}--\ref{eq:macrometrics}; the notebook asserted equal test-label ordering between models. Epoch loss logs averaged batch losses weighted by batch sample count, which is not identical to globally recomputing the weighted reduction over all images. Class reports and confusion matrices supplemented aggregate scores. The two comparison CSVs are identical exports of one experiment, not repeated trials.
+
+One recorded run per configuration supports descriptive comparisons only. No confidence intervals, significance tests, calibration study, external validation, or unfreezing ablation was recorded. Specificity and ROC-AUC were not originally exported. The local prototype's two-image CPU consistency checks verify a limited software path; they do not reproduce full-set accuracy, establish cross-hardware equivalence, or validate clinical diagnosis. Pretraining, capacity, regularization, RNG state, and completed epochs differ, preventing attribution of any observed difference solely to network family.
+
+\subsection{Computational interpretation}
+% Traceability: M13; symbolic operation orders, not measured efficiency results.
+A schematic convolutional forward-pass cost is
+\begin{equation}
+ O\!\left(\sum_{\ell} H_{\ell}W_{\ell}k_{\ell}^{2}
+ C_{\ell,\mathrm{in}}C_{\ell,\mathrm{out}}\right),
+ \label{eq:cnncomplexity}
+\end{equation}
+using layer output sizes $H_{\ell},W_{\ell}$, kernel width $k_{\ell}$, and input/output channel counts. For $L$ transformer blocks, $T$ tokens, embedding width $d$, and intermediate width $m$, encoder-block projection, attention, and feed-forward terms give $O(L(Td^2+T^2d+Tdm))$\cite{vaswani2017attention}. Here $T=197$, $d=768$, $m=3,072$, and $L=12$. These symbolic orders omit hardware effects and do not constitute measured FLOPs, memory consumption, or a runtime advantage.

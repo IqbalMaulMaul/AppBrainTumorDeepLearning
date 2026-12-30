@@ -1,0 +1,98 @@
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+\subsection{Image-level classification and model scores}
+% Traceability: P01; local label mapping and input dimensions.
+Let $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$ denote labeled images, with disjoint file-level training, validation, and test subsets. Here $K=4$, $y_i\in\{0,1,2,3\}$, and the ordered labels are glioma, meningioma, no tumor, and pituitary. The transformed image $x_i\in\mathbb{R}^{3\times224\times224}$ is the input to a network with parameters $\theta$. Table~\ref{tab:notation} defines the principal symbols. Disjoint file indices do not imply distinct patients.
+
+\begin{table}[htbp]
+\centering
+\caption{Notation used in the recorded classification protocol.}
+\label{tab:notation}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\mathcal D_{\mathrm{tr}},\mathcal D_{\mathrm{val}},\mathcal D_{\mathrm{te}}$ & Training, validation, and held-out test image sets \\
+$N,N_{\mathrm{tr}},K$ & Set size, training-set size, and number of classes \\
+$x_i,y_i,z_i,p_{ic}$ & Transformed image, dataset label, logits, and class score \\
+$B,n_c,w_c$ & Training minibatch, training count of class $c$, and class weight \\
+$\theta,\phi,\psi,\phi_0$ & Network parameters, encoder, classifier, and pretrained encoder \\
+$Q,K_a,V,d_h$ & Attention queries, keys, values, and per-head dimension \\
+$C_{ab},P_c,R_c$ & Confusion-matrix count, class precision, and class recall \\
+$\eta,\lambda,\widehat m_t,\widehat v_t,\epsilon$ & Step size, weight decay, corrected moments, and numerical stabilizer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% Traceability: P02.
+For logits $z_i=f_{\theta}(x_i)$, scores and predictions are
+\begin{equation}
+ p_{ic}=\frac{\exp(z_{ic})}{\sum_{j=0}^{K-1}\exp(z_{ij})},
+ \qquad \widehat y_i=\underset{c}{\arg\max}\;p_{ic}.
+ \label{eq:softmax}
+\end{equation}
+These normalized outputs quantify the model's relative class scores. Their sum is one by construction; that property does not establish clinical calibration, diagnostic certainty, or validity outside the dataset.
+The task assigns every accepted input to one of the specified labels, rather than estimating tumor location, volume, histologic confirmation, or a treatment decision. Dataset-label prediction and patient-level inference therefore have different evidential requirements. The mathematical target here is the former, with the limitations of the sampling unit retained throughout evaluation.
+
+\subsection{Convolutional and patch-based representations}
+% Traceability: P03.
+Convolutional networks combine learned spatial filters and nonlinear transformations\cite{lecun1998gradient}. A bias-free convolution followed by batch normalization and rectified linear activation has the form
+\begin{equation}
+ a^{(\ell)}=\max\!\left(0,\operatorname{BN}\!\left(W^{(\ell)}*a^{(\ell-1)}\right)\right),
+ \label{eq:convolution}
+\end{equation}
+where $*$ denotes convolution, $W^{(\ell)}$ is a learned kernel, and $a^{(\ell)}$ is its output activation. Batch normalization uses batch statistics during training and stored running statistics during evaluation\cite{ioffe2015batchnorm}. Pooling subsequently reduces spatial resolution; the exact block composition is specified in Section~\ref{sec:cnn} rather than inferred from a generic CNN family.
+Sharing a kernel across image positions constrains how spatial features are learned. Stacking the recorded layers composes local transformations, while final average pooling aggregates the last feature maps into a fixed-length representation. These architectural properties describe the implemented computation; they do not prove invariance to scanner, acquisition protocol, or patient population.
+
+% Traceability: P04.
+A vision transformer embeds image patches into a token sequence, augments it with position information and a classification token, and applies encoder blocks\cite{dosovitskiy2021vit}. Its scaled dot-product attention is
+\begin{equation}
+ \operatorname{Attention}(Q,K_a,V)
+ =\operatorname{softmax}\!\left(\frac{QK_a^{\mathsf T}}{\sqrt{d_h}}\right)V.
+ \label{eq:attention}
+\end{equation}
+The softmax operates over keys for each query; multiple attention heads provide separate learned projections\cite{vaswani2017attention}. This operation describes information mixing, not a demonstrated explanation for any observed difference between the present models.
+For patch vectors $x_p^j$, a learned patch projection $E$, classification token $x_{\mathrm{cls}}$, and position embedding $E_{\mathrm{pos}}$, the encoder input is
+\begin{equation}
+ Z_0=[x_{\mathrm{cls}};x_p^1E;\ldots;x_p^{n}E]+E_{\mathrm{pos}}.
+ \label{eq:tokens}
+\end{equation}
+Here $n=(224/16)^2=196$. Position embeddings retain token-location information that the attention expression alone does not encode. The classification head uses the final normalized classification-token representation, not an average of independently classified patches. Its label vocabulary is supplied by the present task rather than inherited from ImageNet.
+
+\subsection{Weighted learning and encoder constraints}
+% Traceability: P05.
+Training-class counts determine inverse-frequency weights. For a minibatch $B$, the implemented weighted-mean cross entropy is
+\begin{equation}
+ w_c=\frac{N_{\mathrm{tr}}}{Kn_c},\qquad
+ \mathcal L_B(\theta)=-\frac{\sum_{i\in B}w_{y_i}\log p_{i,y_i}}
+ {\sum_{i\in B}w_{y_i}}.
+ \label{eq:weightedloss}
+\end{equation}
+The denominator matches PyTorch's default mean reduction for integer targets with class weights\cite{pytorchCrossEntropy}. It differs from dividing the weighted numerator by minibatch size. Validation and test labels do not enter the calculation of $w_c$.
+Weights are fixed from the training partition before optimization. They change the relative contribution of labeled examples to the loss, while leaving the observed images and class counts unchanged. This operation is distinct from oversampling, synthetic-example generation, or rebalancing the test distribution, none of which was performed.
+
+% Traceability: P06.
+Writing a transformer classifier as $f_{\phi,\psi}=h_{\psi}\circ g_{\phi}$ separates encoder parameters from classifier parameters. Frozen-encoder adaptation seeks
+\begin{equation}
+ \min_{\psi}\;\mathbb E_B[\mathcal L_B(\phi_0,\psi)]
+ \quad\text{subject to}\quad\phi=\phi_0.
+ \label{eq:frozen}
+\end{equation}
+Thus, head-only learning changes the classifier while retaining pretrained representations. Full fine-tuning instead permits both $\phi$ and $\psi$ to change; these are distinct transfer protocols\cite{kumar2022finetuning}. The expectation summarizes stochastic minibatches and training augmentation, not a claim of globally optimal optimization.
+The frozen constraint concerns parameter updates, not removal of the encoder from computation. Training still forwards images through that encoder to obtain features; only the classifier receives optimizer updates in the recorded experiment.
+
+\subsection{Class-balanced evaluation}
+% Traceability: P07.
+Let $C_{ab}$ count test images of actual class $a$ predicted as class $b$. The reported metrics are
+\begin{align}
+ \operatorname{Accuracy}&=\frac{\sum_c C_{cc}}{N_{\mathrm{te}}},&
+ P_c&=\frac{C_{cc}}{\sum_a C_{ac}},&
+ R_c&=\frac{C_{cc}}{\sum_b C_{cb}},\label{eq:classmetrics}\\
+ F_{1,c}&=\frac{2P_cR_c}{P_c+R_c},&
+ M_{\mathrm{macro}}&=\frac{1}{K}\sum_{c=0}^{K-1}M_c,
+ && M\in\{P,R,F_1\}.\label{eq:macrometrics}
+\end{align}
+Here $N_{\mathrm{te}}=|\mathcal D_{\mathrm{te}}|$; undefined class scores are assigned zero, matching the evaluation implementation. Macro averaging gives equal weight to classes rather than to images. Metric selection must remain aligned with the task and sampling unit\cite{maierhein2024metrics,reinke2024pitfalls}; neither accuracy nor macro-F1 alone demonstrates clinical utility or statistical superiority.
+In particular, macro-F1 is the mean of the four class-specific F1 scores; it is not computed by taking the harmonic mean of macro precision and macro recall. Class supports and confusion counts are retained to make this distinction inspectable.

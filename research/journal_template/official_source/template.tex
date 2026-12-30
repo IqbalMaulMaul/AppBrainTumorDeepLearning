@@ -1,0 +1,169 @@
+\documentclass{jichi}
+\usepackage{silence}
+\WarningsOff*
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Konfigurasi tampilan Code Snippet agar elegan
+\lstdefinestyle{texStyle}{
+    language=[LaTeX]TeX,
+    backgroundcolor=\color{gray!10},  % Warna background abu-abu muda
+    basicstyle=\ttfamily\small,       % Font seperti mesin ketik
+    keywordstyle=\color{blue}\bfseries, % Command LaTeX berwarna biru
+    frame=single,                     % Garis kotak di sekeliling
+    rulecolor=\color{black!30},       % Warna garis kotak
+    breaklines=true,                  % Wrap text jika terlalu panjang
+    columns=fullflexible,
+    keepspaces=true
+}
+
+% ========================================================
+% JOURNAL METADATA
+% ========================================================
+\articletype{Research Article}
+\journalmeta{6}{2}{2025}{September}
+\startpage{1} % Editor cukup mengganti angka ini (misal 46)
+\doi{10.26714/jichi.v6i2.0000}
+\history{Received: 3 September 2024; Revised: 27 March 2025; Accepted: 11 September 2025, Published: 30 September 2025}
+\authorshort{Author et al.}
+
+\title{The title must include the three key components: Method, objective, and significance}
+
+\author{
+    First Author \orcid{0000-0001-XXXX-XXXX}$^{1}$, 
+    Second Author \orcid{0000-0002-XXXX-XXXX}$^{2}$ and 
+    Third Author $^{2}$
+}
+
+\affiliation{
+    $^{1}$Department of Informatics, Universitas Muhammadiyah Semarang, Semarang 50273, Indonesia 
+    $^{1}$Department of Artificial Intelligence, Universitas Muhammadiyah Semarang, Semarang 50273, Indonesia
+}
+
+\corres{ \href{mailto:email@unimus.ac.id}{email@unimus.ac.id}}
+
+\abstract{The abstract serves as a critical standalone summary of the research and must be written as a \textbf{single paragraph} not exceeding \textbf{250 words}. To meet high-impact standards, the content must follow a strict five-part logical flow starting with the \textbf{Context} to briefly establish the research domain and significance. This is immediately followed by the \textbf{Problem Statement} which explicitly identifies the gap or limitation in existing literature that motivates the study. The core \textbf{Method} section must concisely describe the proposed algorithms, framework, or experimental design used to address the problem. Subsequently, the \textbf{Results} must highlight key quantitative findings, performance metrics, and validation outcomes. Finally, the abstract concludes with the\textbf{ Implication }to demonstrate the practical or theoretical contribution to the fields of intelligent computing and health informatics..}
+
+\keywords{Imbalanced Data; Random Forest; Health Informatics; Undersampling; Machine Learning}
+
+\setlength{\headheight}{38.60004pt}
+\begin{document}
+\maketitle
+
+
+\section{Author Guidelines}
+These guidelines are designed to assist authors in preparing manuscripts that meet the quality standards of JICHI. Authors are expected to follow these instructions scrupulously to expedite the review and publication process.
+
+\subsection{General Specifications}
+\subsubsection{Language Policy}
+Manuscripts must be submitted in American English. The text should be grammatically correct, precise, and free of spelling errors. Authors who are not native English speakers are strongly advised to have their manuscripts checked by a professional language editing service prior to submission. Poor language quality is a valid ground for \textbf{desk rejection}.
+
+\subsubsection{Manuscript Structure}
+To ensure logical flow and scientific rigor, the manuscript must be organized in the following order:
+\begin{enumerate}
+    \item \textbf{Front Matter:} Title, Author(s) with ORCID \orcid{0000-0000-0000-0000}, Abstract, and Keywords.
+    \item \textbf{Main Content:} Introduction, Preliminaries, Methodology (including Algorithm~\ref{alg:example} if any), Results and Discussion, and Conclusions.
+    \item \textbf{Back Matter:} \textit{Author Contributions, Funding, Acknowledgments,} and \textit{Conflicts of Interest}.
+    \item \textbf{References:} Strictly following the \textbf{Vancouver (Numeric)} style as defined in the JICHI system class.
+\end{enumerate}
+
+\subsection{Page Layout and Typography}
+This template utilizes a single-column, double-sided (\textit{twoside}) format designed to meet the professional standards adopted from Taylor \& Francis style.
+
+\begin{itemize}
+    \item \textbf{Typography:} The main body text is typeset in \textbf{Libertinus} (serif) for enhanced readability, while headings utilize \textbf{Helvetica} (sans-serif).
+    \item \textbf{Justification:} All paragraphs must be fully justified to maintain a clean, academic appearance.
+    \item \textbf{Metadata \& Branding:} The first-page header and sidebar metadata (including Article Type, DOI, and History) are automatically managed by the class through the preamble definitions. Please ensure the \texttt{\textbackslash title}, \texttt{\textbackslash author}, and \texttt{\textbackslash history} fields are correctly populated.
+\end{itemize}
+
+\subsection{Equations}
+Mathematical equations must be typeset using the \texttt{equation} environment and numbered consecutively. Use standard symbols that are clearly defined within the text.
+\begin{equation}
+    x_{ij}^* = \frac{x_{ij}}{\sqrt{\sum_{i=1}^m x_{ij}^2}}
+\end{equation}
+
+\subsection{Figures and Tables}
+The placement of figures and tables must adhere to the standard MDPI style adopted by JICHI.
+
+\subsubsection{Tables}
+Tables must be centered. The table caption must be placed **above** the table. Use the \textit{booktabs} style (horizontal lines only) and avoid using vertical lines.
+
+\begin{table}[H]
+    \centering
+    \caption{Example of the professional JICHI table format.}
+    \label{tab:guideline}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Criteria} & \textbf{Normalized Score} & \textbf{Status} \\
+        \midrule
+        Data Accuracy & 0.985 & Valid \\
+        Ranking Stability & 1.000 & Stable \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Figures}
+Figures must be of high resolution (minimum 300 DPI). Place the figure caption **below** the image. All figures must be cited within the text (e.g., Figure~\ref{fig:sample}).
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{Figures/figure.png}{
+        \includegraphics[width=0.5\linewidth]{Figures/figure.png}
+    }{
+        \framebox[8cm]{\rule{0pt}{3cm} \textbf{FIGURE PLACEHOLDER}}
+    }
+    \caption{Example of figure caption placement below the image.}
+    \label{fig:sample}
+\end{figure}
+
+\subsection{Algorithms and Pseudocode}
+Authors must present algorithms using the \texttt{algorithm2e} environment, which is already integrated into the \texttt{jichi} class. Do not re-import the \texttt{algorithm2e} package in your preamble. Refer to Algorithm~\ref{alg:example} for the required styling.
+
+\begin{algorithm}[H]
+    \DontPrintSemicolon
+    \SetAlgoLined
+    \caption{Proposed Hybrid Optimization Method}
+    \label{alg:example} 
+    
+    \KwInput{Dataset $D = \{(x_i, y_i)\}_{i=1}^N$, Learning rate $\eta$}
+    \KwOutput{Optimized weight vector $w^*$}
+    
+    Initialize weights $w_0$\;
+    \For{$t = 1$ \KwTo $T$}{
+        Compute gradient $\nabla L(w_t)$\;
+        Update weights: $w_{t+1} \leftarrow w_t - \eta \cdot \nabla L(w_t)$\;
+    }
+    \Return $w^* = w_{t+1}$\;
+\end{algorithm}
+
+\subsection{Citations and References}
+JICHI adheres to the \textbf{Vancouver (Numeric)} style. 
+
+\begin{itemize}
+    \item \textbf{Single Citation:} \texttt{\textbackslash cite\{Ref1\}} $\rightarrow$ \cite{Liu2026}.
+    \item \textbf{Multiple Citations:} Use a single command for multiple references, e.g., \texttt{\textbackslash cite\{Ref2, Ref3\}} $\rightarrow$ \cite{ilham2019,Ilham2025}.
+    \item \textbf{Range Citations:} For four or more consecutive references, the system automatically compresses them, e.g., \texttt{\textbackslash cite\{Ref3, Ref4, Ref5\}} $\rightarrow$ \cite{Wang2026,Zhang2026,Zhou2026}.
+\end{itemize}
+
+
+\subsection{Back Matter Section}
+At the end of the manuscript, prior to the references, authors are required to include:
+\begin{enumerate}
+    \item \textbf{Author Contributions:} Use CRediT terminology (Conceptualization, Methodology, etc.).
+    \item \textbf{Funding:} Explicitly state the source of research funding.
+    \item \textbf{Conflicts of Interest:} A statement declaring whether there are any conflicts of interest.
+\end{enumerate}
+
+\section{Submission Checklist}
+Before submitting the manuscript, ensure that:
+\begin{itemize}
+    \item The short author title (\texttt{\textbackslash authorshort}) has been completed for the header.
+    \item All authors have included their \textbf{ORCID}.
+    \item Figures are placed within the \texttt{Figures/} directory.
+    \item References are formatted correctly and match the in-text citations.
+\end{itemize}
+
+\bibliography{references}
+
+\end{document}
